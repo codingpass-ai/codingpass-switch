@@ -88,6 +88,8 @@ import {
   type View,
 } from "@/lib/navigation";
 import { Sidebar } from "@/components/shell/Sidebar";
+import { CodingPassPanel } from "@/components/codingpass/CodingPassPanel"; // Codingpass Switch
+import { codingpassApi } from "@/lib/api/codingpass"; // Codingpass Switch
 import { useUpdate } from "@/contexts/UpdateContext";
 import { AutoUpdatePrompt } from "@/components/AutoUpdatePrompt";
 import { NewLayoutDialog } from "@/components/shell/NewLayoutDialog";
@@ -244,6 +246,15 @@ function App() {
   const [activeApp, setActiveApp] = useState<AppId>(getInitialApp);
   const sharedFeatureApp = sharedFeatureAppOf(activeApp);
   const [currentView, setCurrentView] = useState<View>(readStoredView);
+  // Codingpass Switch：还没填 CodingPass API Key 时，启动直接打开 CodingPass 页
+  useEffect(() => {
+    codingpassApi
+      .getState()
+      .then((state) => {
+        if (state && state.apiKey === null) setCurrentView("codingpass");
+      })
+      .catch(() => {});
+  }, []);
   const [settingsSection, setSettingsSection] =
     useState<SettingsSection>("general");
   const [appConfigScrollTarget, setAppConfigScrollTarget] = useState<AppId>();
@@ -669,7 +680,7 @@ function App() {
   );
 
   // Codex / Grok Build 跟随系统代理发请求：发往本地路由的请求被系统代理接走时客户端只看到
-  // 空正文 502，CC Switch 这边没有日志（#9221），进入路由时后端自检一次，没回来就提示。
+  // 空正文 502，Codingpass Switch 这边没有日志（#9221），进入路由时后端自检一次，没回来就提示。
   useTauriEvent<{ appType: AppId; origin: string }>(
     "proxy-loopback-hijacked",
     (payload) => {
@@ -1043,7 +1054,7 @@ function App() {
 
   // 侧栏、⌘K 进用量统计看全部应用；只有应用页 ⋯ 进来时带应用筛选
   const openPageFromNav = (page: GlobalPage | "settings") => {
-    // 「设置」上的绿点说的是 CC Switch 有新版本，点进去直接到「关于」里的更新按钮
+    // 「设置」上的绿点说的是 Codingpass Switch 有新版本，点进去直接到「关于」里的更新按钮
     if (page === "settings" && hasUpdate) {
       openSettings("about");
       return;
@@ -1809,6 +1820,8 @@ function App() {
 
   const renderGlobalPage = () => {
     switch (currentView) {
+      case "codingpass": // Codingpass Switch
+        return <CodingPassPanel />;
       case "usage":
         return (
           <UsagePage
@@ -2036,7 +2049,7 @@ function App() {
             : t("confirm.deleteProvider")
         }
         message={confirmActionMessage}
-        // 「移除」只是从应用配置里拿掉、CC Switch 里还留着，可以再加回去，不用红色
+        // 「移除」只是从应用配置里拿掉、Codingpass Switch 里还留着，可以再加回去，不用红色
         variant={confirmAction?.action === "remove" ? "info" : "destructive"}
         onConfirm={() => void handleConfirmAction()}
         onCancel={() => setConfirmAction(null)}

@@ -44,6 +44,24 @@ const withJson = async <T>(request: Request): Promise<T> => {
 const success = <T>(payload: T) => HttpResponse.json(payload as any);
 
 export const handlers = [
+  // Codingpass Switch：侧栏账户卡片 / CodingPass 页（已填 Key，启动时不会跳到 CodingPass 页）
+  http.post(`${TAURI_ENDPOINT}/codingpass_get_state`, () =>
+    success({ origin: "https://codingpass.ai", apiKey: "cp-live-test" }),
+  ),
+  http.post(`${TAURI_ENDPOINT}/codingpass_set_key`, () => success(null)),
+  http.post(`${TAURI_ENDPOINT}/codingpass_check_key`, () => {
+    const w = { limit_usd: 10, used_usd: 1, remaining_usd: 9, reset_at: null };
+    return success({
+      plan: { id: 2, code: "plus", name: "Plus" },
+      subscription: null,
+      quota: { window_5h: w, week: w, month: w },
+      member_budget: null,
+      wallet: null,
+    });
+  }),
+  http.post(`${TAURI_ENDPOINT}/codingpass_plan_models`, () =>
+    success({ anthropic: "claude-sonnet-5-5", openai: "gpt-6.2-sol" }),
+  ),
   http.post("http://tauri.local/get_qoder_auth_status", () =>
     HttpResponse.json({ installed: true, loggedIn: false }),
   ),
@@ -265,7 +283,7 @@ export const handlers = [
   // Skills / 用量：新加的只读或重投影命令，测试里默认都成功
   http.post(`${TAURI_ENDPOINT}/resync_skills_to_apps`, () => success([])),
   http.post(`${TAURI_ENDPOINT}/get_cc_switch_skills_dir`, () =>
-    success("/home/test/.cc-switch/skills"),
+    success("/home/test/.codingpass-switch/skills"),
   ),
   http.post(`${TAURI_ENDPOINT}/open_cc_switch_skills_dir`, () => success(true)),
   // 仓库访问令牌（#9666）：默认一个都没有，保存 / 删除原样回主机名
