@@ -139,13 +139,13 @@ export function AboutSection({
 
       if (!displayVersion) {
         await settingsApi.openExternal(
-          "https://github.com/farion1231/cc-switch/releases",
+          "https://github.com/codingpass-ai/codingpass-switch/releases",
         );
         return;
       }
 
       await settingsApi.openExternal(
-        `https://github.com/farion1231/cc-switch/releases/tag/${displayVersion}`,
+        `https://github.com/codingpass-ai/codingpass-switch/releases/tag/${displayVersion}`,
       );
     } catch (error) {
       console.error("[AboutSection] Failed to open release notes", error);
@@ -154,7 +154,9 @@ export function AboutSection({
   }, [t, updateInfo?.availableVersion, version]);
 
   const handleOpenGithub = useCallback(() => {
-    void settingsApi.openExternal("https://github.com/farion1231/cc-switch");
+    void settingsApi.openExternal(
+      "https://github.com/codingpass-ai/codingpass-switch",
+    );
   }, []);
 
   const handleDismissStarPrompt = useCallback(() => {
@@ -239,7 +241,7 @@ export function AboutSection({
           className="h-10 w-10 shrink-0 p-1"
         />
         <div className="min-w-0 flex-1">
-          <div className="text-title text-fg-1">CC Switch</div>
+          <div className="text-title text-fg-1">Codingpass Switch</div>
           <div className="flex flex-wrap items-center gap-2 text-caption text-fg-2">
             {isLoadingVersion ? (
               <Loader2 className="h-3 w-3 animate-spin" />
@@ -362,7 +364,7 @@ export function AboutSection({
           type="button"
           variant="neutral"
           size="compact"
-          onClick={() => settingsApi.openExternal("https://ccswitch.io")}
+          onClick={() => settingsApi.openExternal("https://codingpass.ai")}
         >
           <Globe className="h-3.5 w-3.5" />
           {t("settings.officialWebsite")}

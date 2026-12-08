@@ -14,7 +14,7 @@ use crate::support::{
 use std::collections::HashMap;
 
 fn settings_path(home: &Path) -> PathBuf {
-    home.join(".cc-switch").join("settings.json")
+    home.join(".codingpass-switch").join("settings.json")
 }
 
 #[test]
@@ -62,7 +62,7 @@ fn agy_row(id: &str, settings: serde_json::Value) -> Provider {
 }
 
 /// 路由模式：进入写代理契约（不带真实地址、Key、请求头），同协议换路由不碰文件，换协议
-/// 改写，回到直连写回直连指针那家；`plugins` 等不归 CC Switch 的设置始终不动。
+/// 改写，回到直连写回直连指针那家；`plugins` 等不归 Codingpass Switch 的设置始终不动。
 #[test]
 fn agy_route_mode_writes_the_proxy_contract_and_restores_direct() {
     let _guard = test_mutex().lock().unwrap_or_else(|e| e.into_inner());
@@ -1007,7 +1007,7 @@ fn switch_provider_updates_claude_live_and_state() {
     // 验证数据已持久化到数据库
     let home_dir = std::env::var("HOME").expect("HOME should be set by ensure_test_home");
     let db_path = std::path::Path::new(&home_dir)
-        .join(".cc-switch")
+        .join(".codingpass-switch")
         .join("cc-switch.db");
     assert!(
         db_path.exists(),

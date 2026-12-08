@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Codingpass Switch 应用图标：CodingPass 站点 favicon 的票根造型（深色圆角方块 + 两侧缺口 + 橙色箭头），按 macOS 图标留白放大 -->
+  <defs>
+    <mask id="notch">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <circle cx="100" cy="512" r="74" fill="#000"/>
+      <circle cx="924" cy="512" r="74" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#111214" mask="url(#notch)"/>
+  <path d="M332 512h335M525 345 692 512 525 679" fill="none" stroke="#FF5A1F" stroke-width="77" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

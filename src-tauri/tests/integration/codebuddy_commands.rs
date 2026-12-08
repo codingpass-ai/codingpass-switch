@@ -284,7 +284,7 @@ fn codebuddy_mcp_writes_the_file_codebuddy_reads_and_round_trips() {
     reset_test_fs();
     let home = CodebuddyHome::new();
     let state = create_test_state().unwrap();
-    // Only the deprecated file exists: CodeBuddy reads it, so CC Switch must write it
+    // Only the deprecated file exists: CodeBuddy reads it, so Codingpass Switch must write it
     // instead of creating a .mcp.json that would shadow the user's servers.
     let legacy = home.directory.path().join("mcp.json");
     fs::write(

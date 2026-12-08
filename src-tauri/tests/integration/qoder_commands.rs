@@ -196,7 +196,7 @@ fn qoder_usage_metadata_stays_out_of_native_credentials() {
     assert!(stored.meta.unwrap().usage_script.unwrap().enabled);
     assert_eq!(stored.settings_config, native["providers"]["native"]);
     assert_eq!(read(&homes.settings("global")), native);
-    // Query against a local fixture after credentials change outside CC Switch.
+    // Query against a local fixture after credentials change outside Codingpass Switch.
     let listener = TcpListener::bind("localhost:0").unwrap();
     let address = listener.local_addr().unwrap();
     listener.set_nonblocking(true).unwrap();

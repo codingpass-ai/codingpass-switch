@@ -375,7 +375,7 @@ describe("useDirectorySettings", () => {
 
     expect(result.current.appConfigDir).toBe("/new/app");
     expect(selectConfigDirectoryMock).toHaveBeenCalledWith(
-      "/home/mock/.cc-switch",
+      "/home/mock/.codingpass-switch",
     );
   });
 
@@ -581,7 +581,9 @@ describe("useDirectorySettings", () => {
       await result.current.resetAppConfigDir();
     });
 
-    expect(result.current.resolvedDirs.appConfig).toBe("/home/mock/.cc-switch");
+    expect(result.current.resolvedDirs.appConfig).toBe(
+      "/home/mock/.codingpass-switch",
+    );
   });
 
   it("updates openclaw directory when browsing succeeds", async () => {

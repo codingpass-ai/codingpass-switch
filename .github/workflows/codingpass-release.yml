@@ -1,0 +1,162 @@
+# Codingpass Switch 发版：推 codingpass-v<版本> tag 时打全部安装包并发布到 GitHub Release（非预发布，自动更新才找得到）。
+#
+#   codingpass-switch-macos-arm64.dmg      macOS Apple 芯片
+#   codingpass-switch-macos-x64.dmg        macOS Intel
+#   codingpass-switch-windows-x64.exe      Windows（NSIS，也是自动更新包）
+#   codingpass-switch-windows-x64.msi      Windows（MSI）
+#   codingpass-switch-linux-x64.AppImage   Linux（也是自动更新包）
+#   codingpass-switch-linux-x64.deb / .rpm
+#   *.app.tar.gz、*.sig、latest.json       自动更新用
+#
+# 需要的仓库 secret：TAURI_SIGNING_PRIVATE_KEY（~/.tauri/codingpass-switch.key 的内容；没设密码，
+# TAURI_SIGNING_PRIVATE_KEY_PASSWORD 不用配）。没有 Apple / 微软开发者证书：Mac 用 ad-hoc 签名，Windows 不签名。
+# 文件名规则在 scripts/codingpass/release-assets.mjs，本机打包脚本共用。
+# 手动触发（workflow_dispatch）只打包、产物留在 workflow 里，不建 Release。
+name: Codingpass Release
+
+on:
+  push:
+    tags:
+      # 不用 v*：仓库里带着上游的 v4.0.x tag，推上来会误触发；我们的 tag 一律 codingpass-v<版本>
+      - "codingpass-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: codingpass-release-${{ github.ref_name }}
+  cancel-in-progress: true
+
+env:
+  TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+  TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-arm64
+            os: macos-15
+            target: aarch64-apple-darwin
+            args: --target aarch64-apple-darwin --bundles app,dmg
+          - platform: macos-x64
+            os: macos-15
+            target: x86_64-apple-darwin
+            args: --target x86_64-apple-darwin --bundles app,dmg
+          - platform: windows-x64
+            os: windows-2022
+            args: --bundles nsis,msi
+          - platform: linux-x64
+            os: ubuntu-22.04
+            args: --bundles appimage,deb,rpm
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Read pinned Rust toolchain
+        id: rust
+        shell: bash
+        run: echo "channel=$(sed -nE 's/^channel *= *"([^"]+)".*/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ steps.rust.outputs.channel }}
+          targets: ${{ matrix.target }}
+
+      - name: Install Linux system deps
+        if: runner.os == 'Linux'
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config curl wget file patchelf libssl-dev rpm xdg-utils \
+            libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev \
+            || sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.0-dev
+          sudo apt-get install -y --no-install-recommends libsoup-3.0-dev \
+            || sudo apt-get install -y --no-install-recommends libsoup2.4-dev
+
+      - name: Install frontend deps
+        shell: bash
+        run: |
+          corepack enable
+          corepack install
+          pnpm install --frozen-lockfile
+
+      - name: Check signing key
+        shell: bash
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::仓库 secret TAURI_SIGNING_PRIVATE_KEY 没配置（~/.tauri/codingpass-switch.key 的内容）"
+            exit 1
+          fi
+
+      - name: Build
+        shell: bash
+        env:
+          # macOS：ad-hoc 签名；release profile 的 strip 改由链接器完成（见 scripts/codingpass/build-release.sh）
+          APPLE_SIGNING_IDENTITY: ${{ runner.os == 'macOS' && '-' || '' }}
+          CARGO_PROFILE_RELEASE_STRIP: ${{ runner.os == 'macOS' && 'false' || 'symbols' }}
+          CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS: -C link-arg=-Wl,-x,-S
+          CARGO_TARGET_X86_64_APPLE_DARWIN_RUSTFLAGS: -C link-arg=-Wl,-x,-S
+          # 和上游一致：这些库由系统提供，打进 AppImage 反而在部分发行版上出问题
+          LINUXDEPLOY_EXCLUDED_LIBRARIES: "libwayland-*.so*;libXcursor.so*;libxkbcommon.so*"
+        run: pnpm tauri build ${{ matrix.args }}
+
+      - name: Collect assets
+        shell: bash
+        run: node scripts/codingpass/release-assets.mjs collect ${{ matrix.platform }} release-assets
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.platform }}
+          path: release-assets/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/codingpass-v')
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - uses: actions/download-artifact@v7
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Check version matches tag
+        run: |
+          version=$(node -p 'require("./src-tauri/tauri.conf.json").version')
+          if [ "codingpass-v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME 和 tauri.conf.json 的版本 $version 不一致"
+            exit 1
+          fi
+
+      - name: Generate latest.json
+        run: node scripts/codingpass/release-assets.mjs manifest release-assets "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la release-assets
+          gh release create "$GITHUB_REF_NAME" release-assets/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Codingpass Switch v${GITHUB_REF_NAME#codingpass-v}" \
+            --notes "下载对应系统的安装包：macOS Apple 芯片选 macos-arm64.dmg，Intel 选 macos-x64.dmg；Windows 选 .exe（或 .msi）；Linux 选 .AppImage / .deb / .rpm。安装包未经开发者签名，首次打开的放行方法见 README。"

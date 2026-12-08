@@ -32,7 +32,7 @@ fn workbuddy_providers_are_written_to_models_json_and_removed_cleanly() {
     let state = create_test_state().unwrap();
     let dir = ensure_test_home().join(".workbuddy");
     fs::create_dir_all(&dir).unwrap();
-    // WorkBuddy's own entries (no CC Switch marker) and the allow-list must survive.
+    // WorkBuddy's own entries (no Codingpass Switch marker) and the allow-list must survive.
     fs::write(
         dir.join("models.json"),
         r#"{"models":[{"id":"mine","url":"https://x.test/v1/chat/completions"}],"availableModels":["mine"]}"#,

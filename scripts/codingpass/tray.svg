@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
+  <!-- macOS 菜单栏模板图（只看 alpha）：票根造型，箭头镂空 -->
+  <defs>
+    <mask id="m">
+      <rect width="72" height="72" fill="#fff"/>
+      <circle cx="9" cy="36" r="6.5" fill="#000"/>
+      <circle cx="63" cy="36" r="6.5" fill="#000"/>
+      <path d="M24 36h22M37 25 48 36 37 47" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <rect x="9" y="9" width="54" height="54" rx="12" fill="#000" mask="url(#m)"/>
+</svg>
