@@ -4,61 +4,53 @@
 
 # Codingpass Switch
 
-**粘贴一把 CodingPass API Key，一键配好 Claude Code、Codex 等 AI 编程工具。**
+**Paste one CodingPass API key and set up Claude Code, Codex and other AI coding tools in one click.**
 
-[下载](../../releases/latest) · [CodingPass 官网](https://codingpass.ai) · [English](#english)
+[Download](../../releases/latest) · [CodingPass](https://codingpass.ai) · English | [简体中文](README_ZH.md)
 
 </div>
 
-Codingpass Switch 是基于开源项目 [CC Switch](https://github.com/farion1231/cc-switch)（MIT）的桌面客户端，在它全部功能的基础上加了一个「CodingPass」页面：
+Codingpass Switch is a desktop app built on the open-source [CC Switch](https://github.com/farion1231/cc-switch) (MIT). It keeps everything CC Switch does and adds a **CodingPass** page:
 
-- **粘贴 API Key**：到 [CodingPass 控制台](https://codingpass.ai/app/keys) 复制 Key，粘贴后显示套餐、到期时间和 5 小时 / 本周 / 本月剩余额度
-- **一键配置**：勾选 Claude Code、Codex、Claude Desktop、OpenCode 等工具，点一下就写好配置并切换过去
-- **卡片上看额度**：配置好的「CodingPass」供应商卡片直接显示剩余额度
-- 其余供应商管理、MCP、Skills、提示词、会话、用量统计等功能和 CC Switch 一致
+- **Paste your API key**: copy a key from the [CodingPass console](https://codingpass.ai/app/keys) and see your plan, renewal date and what's left of your 5-hour, weekly and monthly quota
+- **One-click setup**: pick Claude Code, Codex, Claude Desktop, OpenCode and more; the app writes their config and switches them to CodingPass
+- **Quota at a glance**: the CodingPass account card at the top of the sidebar and each configured provider card show your remaining quota
+- Everything else (providers, MCP, Skills, prompts, sessions, usage stats) works the same as in CC Switch
 
-## 下载安装
+## Download
 
-到 [Releases](../../releases/latest) 下载：
+Get the latest build from [Releases](../../releases/latest):
 
-| 平台 | 安装文件 | 如何选择 |
+| Platform | File | Choose if |
 | --- | --- | --- |
-| macOS Apple 芯片 | `codingpass-switch-macos-arm64.dmg` | M 系列芯片 |
-| macOS Intel | `codingpass-switch-macos-x64.dmg` | Intel 处理器 |
-| Windows x64 | `codingpass-switch-windows-x64.exe` / `.msi` | Intel / AMD 64 位电脑 |
-| Linux x64 | `codingpass-switch-linux-x64.AppImage` / `.deb` / `.rpm` | 按发行版选择安装格式 |
+| macOS, Apple silicon | `codingpass-switch-macos-arm64.dmg` | M-series chip |
+| macOS, Intel | `codingpass-switch-macos-x64.dmg` | Intel processor |
+| Windows x64 | `codingpass-switch-windows-x64.exe` / `.msi` | Intel / AMD 64-bit PC |
+| Linux x64 | `codingpass-switch-linux-x64.AppImage` / `.deb` / `.rpm` | Pick the format for your distro |
 
-macOS 最低 12.0。
+Requires macOS 12 or later.
 
-安装包没有经过 Apple / 微软的开发者签名，第一次打开会被系统拦一下：
+The installers are not signed with an Apple or Microsoft developer certificate, so the system asks once before the first launch:
 
-- **macOS**：打开 DMG，把应用拖进「应用程序」。第一次打开如果提示「无法验证开发者」，到「系统设置 → 隐私与安全性」，在页面下方点「仍要打开」。
-  也可以在终端执行 `xattr -dr com.apple.quarantine "/Applications/Codingpass Switch.app"` 后再打开。
-- **Windows**：如果出现 SmartScreen 蓝色提示，点「更多信息 → 仍要运行」。
+- **macOS**: open the DMG and drag the app into Applications. If macOS says it can't verify the developer, go to *System Settings → Privacy & Security* and click *Open Anyway* near the bottom.
+  You can also run `xattr -dr com.apple.quarantine "/Applications/Codingpass Switch.app"` in Terminal and open it again.
+- **Windows**: if SmartScreen shows a blue warning, click *More info → Run anyway*.
 
-装好之后应用会自动检查新版本（设置 → 关于）。
+Once installed, the app checks for updates by itself (*Settings → About*).
 
-## 使用
+## Getting started
 
-1. 打开应用，点侧栏的 **CodingPass**
-2. 粘贴 API Key，点「保存并校验」
-3. 在「一键配置到工具」里勾选要用的工具，点「一键配置」
-4. 回到终端或编辑器插件里正常使用 `claude`、`codex` 等工具；如果工具正在运行，重启一下让新配置生效
+1. Open the app. Until you add a key it opens on the **CodingPass** page; later, click the CodingPass card at the top of the sidebar
+2. Paste your API key and click *Save & verify*
+3. Under *Set up tools*, select the tools you use and click *Set up*
+4. Use `claude`, `codex` and the other tools in your terminal or editor as usual. Restart a tool that is already running so it picks up the new config
 
-> 一键配置会改写各工具自己的配置文件（例如 `~/.claude/settings.json`、`~/.codex/config.toml`）。想换回原来的线路，在对应工具的供应商列表里切换即可。
+> One-click setup rewrites each tool's own config file (for example `~/.claude/settings.json` and `~/.codex/config.toml`). To go back to your previous setup, switch providers in that tool's provider list.
 
-Key 只保存在本机（`~/.codingpass-switch/codingpass.json`），只发给 codingpass.ai。
+Your key stays on this computer (`~/.codingpass-switch/codingpass.json`) and is only sent to codingpass.ai. *Sign out* removes it.
 
-## 和 CC Switch 的关系
+## Relationship to CC Switch
 
-- 代码基于 CC Switch，遵循 MIT 协议，保留原作者版权声明（见 [LICENSE](LICENSE)）
-- 应用名、标识、数据目录（`~/.codingpass-switch`）、深链协议（`codingpassswitch://`）都和 CC Switch 分开，两者可以同时安装，互不影响
-- 维护方式见 [CODINGPASS.md](CODINGPASS.md)
-
----
-
-## English
-
-Codingpass Switch is a desktop app based on [CC Switch](https://github.com/farion1231/cc-switch) (MIT). On top of everything CC Switch does, it adds a **CodingPass** page: paste your CodingPass API key to see your plan and remaining quota, then set up Claude Code, Codex, Claude Desktop, OpenCode and more in one click.
-
-Download the latest build from [Releases](../../releases/latest). The installers are not signed with an Apple or Microsoft developer certificate: on macOS use *System Settings → Privacy & Security → Open Anyway*; on Windows choose *More info → Run anyway* in SmartScreen.
+- Based on CC Switch under the MIT license, with the original copyright notice kept (see [LICENSE](LICENSE))
+- App name, bundle identifier, data folder (`~/.codingpass-switch`) and deep-link scheme (`codingpassswitch://`) are all separate from CC Switch, so both can be installed side by side
+- Maintenance notes (rebranding, merging upstream, releasing): [CODINGPASS.md](CODINGPASS.md)

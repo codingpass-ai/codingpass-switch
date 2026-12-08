@@ -159,4 +159,4 @@ jobs:
           gh release create "$GITHUB_REF_NAME" release-assets/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "Codingpass Switch v${GITHUB_REF_NAME#codingpass-v}" \
-            --notes "下载对应系统的安装包：macOS Apple 芯片选 macos-arm64.dmg，Intel 选 macos-x64.dmg；Windows 选 .exe（或 .msi）；Linux 选 .AppImage / .deb / .rpm。安装包未经开发者签名，首次打开的放行方法见 README。"
+            --notes "Download the installer for your system: macOS Apple silicon → macos-arm64.dmg, Intel → macos-x64.dmg; Windows → .exe (or .msi); Linux → .AppImage / .deb / .rpm. The installers are not developer-signed; see the README for how to open them the first time. 中文说明见 README_ZH.md。"

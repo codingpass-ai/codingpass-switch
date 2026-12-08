@@ -13,7 +13,7 @@
 | 打包 | `scripts/codingpass/build-release.sh`（本机）、`scripts/codingpass/release-assets.mjs`（产物命名和 latest.json，本机与 Actions 共用） |
 | 发版 workflow | `.github/workflows/codingpass-release.yml`（上游的 workflow 全部删除） |
 | 删除的上游测试 | `tests/config/ciWorkflow.test.ts`（测上游 CI workflow）、`tests/config/readmeParity.test.ts`（测各语言 README 对齐），对应文件已删 / 重写 |
-| 文档 | `README.md`（重写）、`LICENSE`（追加一行版权）、本文件 |
+| 文档 | `README.md`（英文，默认）、`README_ZH.md`（中文），都重写；上游其他语言的 README 已删；`LICENSE`（追加一行版权）、本文件 |
 
 ## CodingPass 账户页怎么工作
 
@@ -34,7 +34,7 @@ git merge upstream/main
 #  - 品牌类冲突（"CC Switch" ↔ "Codingpass Switch"、链接、tauri.conf.json、Info.plist 等）一律取上游：
 #      git checkout --theirs <文件> && git add <文件>
 #  - 上游又改了它自己的 .github/workflows/*：git rm 掉（只保留 codingpass-release.yml）
-#  - README.md、LICENSE：保留我们的
+#  - README.md、README_ZH.md、LICENSE：保留我们的；上游其他语言的 README_*.md 又改了就 git rm 掉
 #  - lib.rs / navigation.ts / Sidebar.tsx / App.tsx 的 Codingpass Switch 那几行：手工保留
 node scripts/codingpass/rebrand.mjs        # 重新改品牌（会顺带 prettier 格式化改到的文件）
 pnpm install && pnpm typecheck && pnpm test:unit
