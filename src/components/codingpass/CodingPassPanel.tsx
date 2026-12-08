@@ -80,8 +80,7 @@ const TEXT = {
     checking: "校验中…",
     invalidKey: "Key 无效或已吊销，请到控制台复制一把有效的 Key",
     networkError: "连不上 CodingPass，请检查网络或代理设置",
-    change: "更换 Key",
-    remove: "移除 Key",
+    logout: "登出 Key",
     refresh: "刷新",
     plan: "套餐",
     noPlan: "这把 Key 所在账户没有生效中的套餐",
@@ -128,8 +127,7 @@ const TEXT = {
       "This key is invalid or revoked. Copy an active key from the console.",
     networkError:
       "Can't reach CodingPass. Check your network or proxy settings.",
-    change: "Change key",
-    remove: "Remove key",
+    logout: "Sign out",
     refresh: "Refresh",
     plan: "Plan",
     noPlan: "The account behind this key has no active plan",
@@ -586,23 +584,15 @@ export function CodingPassPanel() {
                         </button>
                       </div>
                     </div>
-                    <div className="flex shrink-0 gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setEditing(true)}
-                      >
-                        {tx.change}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => void removeKey()}
-                      >
-                        <LogOut className="me-1.5 h-4 w-4" />
-                        {tx.remove}
-                      </Button>
-                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="shrink-0"
+                      onClick={() => void removeKey()}
+                    >
+                      <LogOut className="me-1.5 h-4 w-4" />
+                      {tx.logout}
+                    </Button>
                   </div>
                 )}
                 {error && (
